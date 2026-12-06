@@ -1,0 +1,51 @@
+
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: ci-cd-pipeline
+spec:
+  params:
+    - name: IMAGE
+      type: string
+      description: Name and tag of the image to build
+
+  workspaces:
+    - name: source
+
+  tasks:
+    - name: lint
+      taskRef:
+        name: lint
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: nose
+      runAfter:
+        - lint
+      taskRef:
+        name: nose
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: build
+      runAfter:
+        - nose
+      taskRef:
+        name: build
+      params:
+        - name: IMAGE
+          value: $(params.IMAGE)
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: cleanup
+      runAfter:
+        - build
+      taskRef:
+        name: cleanup
+      workspaces:
+        - name: source
+          workspace: source
