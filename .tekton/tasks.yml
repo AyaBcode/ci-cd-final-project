@@ -49,3 +49,17 @@ spec:
         privileged: true
       script: |
         buildah bud --format=docker -t $(params.IMAGE) .
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  steps:
+    - name: remove-files
+      image: alpine:3.18
+      script: |
+        echo "Cleaning up temporary files..."
+        rm -rf /workspace/source/.pytest_cache
+        rm -rf /workspace/source/__pycache__
+        echo "Cleanup completed."
