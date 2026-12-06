@@ -28,3 +28,24 @@ spec:
       script: |
         pip install -r requirements.txt
         nosetests -v
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: build
+spec:
+  params:
+    - name: IMAGE
+      type: string
+      description: The image to build
+  workspaces:
+    - name: source
+  steps:
+    - name: build-image
+      image: quay.io/buildah/stable
+      workingDir: $(workspaces.source.path)
+      securityContext:
+        privileged: true
+      script: |
+        buildah bud --format=docker -t $(params.IMAGE) .
